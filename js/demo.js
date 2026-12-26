@@ -52,110 +52,58 @@ const B = (a, t, c = "btn", tip = "") =>
     t +
     "</button>",
   ib = (a, k, t) => B(a, I(k), "ib", t);
-const themes = { system: ["monitor", "跟随系统"], light: ["sun", "浅色"], dark: ["moon", "深色"] };
-const clusters = [
-  ["prod-kafka-01", 12, 286, 1848, 64, 42, 68, 76, 1],
-  ["prod-kafka-02", 8, 172, 960, 42, 36, 56, 63, 0.65],
-  ["staging-kafka", 3, 48, 192, 12, 19, 32, 28, 0.2],
-];
-const names = [
-  "order-events",
-  "user-activity",
-  "payment-events",
-  "gateway-logs",
-  "inventory-sync",
-  "notification",
-  "search-events",
-  "audit-log",
-  "recommendation",
-  "device-session",
-  "billing-events",
-  "product-updates",
-];
-const consumers = [
-  "order-processor",
-  "user-analytics",
-  "payment-sync",
-  "log-pipeline",
-  "inventory-worker",
-  "push-service",
-  "search-indexer",
-  "audit-archive",
-  "recommend-rank",
-  "session-worker",
-  "billing-report",
-  "product-cache",
-];
+const clusters = [sample.cluster, "验证集群"];
+const { topics, groups, brokers } = sample;
+const names = topics.map((t) => t.name);
+const np = (i) => topics[i].partitions;
+const groupTopic = (i) => names.indexOf(groups[i].topic);
+const sum = (items, fn) => items.reduce((total, item, i) => total + fn(item, i), 0);
+const partitions = sum(topics, (t) => t.partitions);
+const average = (key) => Number((sum(brokers, (b) => b[key]) / brokers.length).toFixed(2));
+const dimensions = { messages: "消息数量", size: "消息容量", read: "读取速率", write: "写入速率" };
+let dimension = "messages",
+  ticket = null;
 let ci = 0,
   view = "home",
   range = 60,
-  mode = 0,
   epoch = 0,
   at = Date.now(),
   auto = false,
   timer,
   toastTimer,
   hiddenSeries = -1,
-  selected = null,
   query = "",
   filter = "all",
   page = 0,
   read = new Set(),
   prevFocus,
   menuFrom;
-const C = () => clusters[ci],
+const clusterName = () => clusters[ci],
   clock = (time = at, seconds = true) => new Date(time).toTimeString().slice(0, seconds ? 8 : 5);
 const states = { bad: "严重", warn: "预警", ok: "正常" };
 const status = (s, text = states[s], badge = true) =>
   '<span class="status ' + s + (badge ? " statebadge" : "") + '"><i class="dot"></i>' + text + "</span>";
 const links = {
-  home: ["home", "集群概览"],
-  brokers: ["server", "Broker 节点"],
+  home: ["home", "仪表盘"],
+  brokers: ["server", "集群概览"],
   topics: ["topic", "主题管理"],
-  groups: ["group", "消费组"],
+  groups: ["group", "消费者组"],
   partitions: ["parts", "分区详情"],
-  alerts: ["bell", "告警中心"],
+  performance: ["monitor", "性能监控"],
+  alerts: ["bell", "系统告警"],
 };
-const ranges = { 15: "近 15 分钟", 60: "近 1 小时", 360: "近 6 小时", 1440: "近 24 小时" };
-const indexed = (list, i) =>
-  list[i % list.length] + (i >= list.length ? "-" + p2(Math.floor(i / list.length)) : "");
-const numTopics = () => C()[2],
-  np = (i) => Math.floor(C()[3] / numTopics()) + (i < C()[3] % numTopics() ? 1 : 0);
-const lag = (i) =>
-  Math.max(
-    0,
-    Math.round(
-      ([28460, 12832, 4290, 860, 340, 148, 94, 62][i] ?? Math.max(0, 60 - i)) *
-        [1, 0.42, 0.013][ci] *
-        (1 + 0.018 * Math.sin(epoch * 0.85 + i) * Math.min(1, epoch)),
-    ),
-  );
-const health = (i) => (lag(i) > 20000 ? "bad" : lag(i) > 10000 ? "warn" : "ok");
+const ranges = { 60: "1 小时", 1440: "24 小时", 4320: "3 天", 10080: "7 天" };
+// 模拟下一次采集。总延迟按偏移量计算，读写请求耗时单独用毫秒展示。
+const lag = (i) => groups[i].lag + (i === 0 ? Math.round(120 * Math.sin(epoch * 0.8)) : 0);
+const rate = (value, total) => ((100 * value) / total).toFixed(2) + "%";
+const health = (i) => (lag(i) > 2000 ? "warn" : "ok");
 function alerts() {
-  let items = [0, 1]
-    .filter((i) => health(i) !== "ok")
-    .map((i) => ({
-      s: health(i),
-      t: i ? "消费积压超过预警线" : "消费积压超过严重阈值",
-      name: consumers[i],
-      for: "groups",
-      n: i,
-      time: i ? 8 : 2,
-    }));
-  if (ci === 0)
-    items.push({ s: "warn", t: "磁盘使用率超过 80%", name: "broker-03", for: "brokers", n: 2, time: 16 });
-  return items.map((x, i) => ({ ...x, id: ci + "-" + i, index: i }));
+  if (ci) return [];
+  return [
+    { id: "lag", s: "warn", t: "消费积压超过预警线", name: groups[0].name, for: "groups", n: 0, time: 2 },
+  ];
 }
-const unread = () => alerts().filter((x) => !read.has(x.id)).length;
-function resource(j, i) {
-  let base = C()[j + 5];
-  return (
-    base +
-    (i == null || (C()[1] % 2 === 1 && i === C()[1] - 1)
-      ? 0
-      : (i % 2 ? -1 : 1) * (j === 2 ? (i === 2 ? 7 : 2) : 3 + ((Math.floor(i / 2) + j) % 5)))
-  );
-}
+const unread = () => alerts().filter((a) => !read.has(a.id)).length;
 function nav() {
   const item = (k) =>
     B(
@@ -170,10 +118,10 @@ function nav() {
     );
   $("nav").innerHTML =
     '<div class="section">监控</div>' +
-    ["home", "brokers", "topics", "partitions", "groups"].map(item).join("") +
+    ["home", "brokers", "topics", "groups", "performance", "partitions"].map(item).join("") +
     '<div class="section">运维</div>' +
     item("alerts") +
-    B("ai", I("star") + '<span class="txt">AI 诊断</span>', "navitem", "AI 诊断");
+    B("ai", I("star") + '<span class="txt">AI 助手</span>', "navitem", "AI 助手");
   $("railbottom").innerHTML = "";
 }
 function topbar() {
@@ -181,7 +129,7 @@ function topbar() {
     '<div class="row">' +
     ib("fold", innerWidth <= 960 ? "menu" : "panel", "展开或折叠导航") +
     '<i class="sep"></i>' +
-    B("cluster", I("server") + C()[0] + I("chev"), "cluster", "切换集群") +
+    B("cluster", I("server") + clusterName() + I("chev"), "cluster", "切换集群") +
     '</div><div class="tools">' +
     B("search", I("search") + "<span>搜索</span><kbd>⌘ K</kbd>", "searchbtn", "全局搜索") +
     '<i class="sep hide-sm"></i>' +
@@ -189,57 +137,33 @@ function topbar() {
     "" +
     "</div>";
 }
-function spark(j) {
-  const values = Array.from({ length: 28 }, (_, i) =>
-    Math.round(
-      24 -
-        i * 0.39 +
-        4 * Math.sin(i * 0.55 + j * 1.7) +
-        3 * Math.cos(i * 1.75 + ci + j) +
-        2 * Math.sin(i * 2.6 + j),
-    ),
-  );
-  let path = values.map((v, i) => (i ? "L" : "M") + i * 4 + " " + v).join(" ");
-  return (
-    '<svg class="spark" viewBox="0 0 108 40" preserveAspectRatio="none"><defs><linearGradient id="s' +
-    j +
-    '" x2="0" y2="1"><stop stop-color="var(--blue)" stop-opacity=".16"/><stop offset="1" stop-color="var(--blue)" stop-opacity="0"/></linearGradient></defs><path d="' +
-    path +
-    'V40H0Z" fill="url(#s' +
-    j +
-    ')"/><path d="' +
-    path +
-    '" stroke="var(--blue)" stroke-width="1.7" fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'
-  );
-}
 function stats() {
-  const c = C(),
-    a = alerts().filter((x) => x.for === "groups").length;
+  const cards = [
+    [
+      "brokers",
+      "在线 Broker",
+      brokers.length + " <span>/ " + brokers.length + "</span>",
+      status("ok", "健康", false),
+    ],
+    ["topics", "主题总数", topics.length, "写入吞吐 4.7千 msg/s"],
+    ["partitions", "分区总数", partitions, "每主题平均 " + (partitions / topics.length).toFixed(1) + " 个"],
+    ["groups", "消费组", groups.length, "消费速率 0.00 条/s"],
+  ];
   return (
     '<div class="stats">' +
-    [
-      ["brokers", "在线 Broker", c[1] + " <span>/ " + c[1] + "</span>", status("ok", "全部在线", false)],
-      ["topics", "主题总数", c[2], "Topic"],
-      ["partitions", "分区总数", nl(c[3]), "离线分区 0"],
-      [
-        "groups",
-        "消费组",
-        c[4],
-        a ? status("warn", a + " 个积压告警", false) : status("ok", "消费正常", false),
-      ],
-    ]
-      .map(([k, title, val, sub], i) =>
+    cards
+      .map(([k, title, val, sub]) =>
         B(
           "nav:" + k,
-          '<div class="row">' +
-            I(links[k][0]) +
-            title +
-            '</div><div class="value">' +
+          '<div class="between"><div class="value">' +
             val +
+            "</div>" +
+            I(links[k][0]) +
+            '</div><div class="row">' +
+            title +
             "</div><small>" +
             sub +
-            "</small>" +
-            spark(i),
+            "</small>",
           "card stat",
           links[k][1],
         ),
@@ -249,67 +173,64 @@ function stats() {
   );
 }
 function resources() {
+  const metrics = [
+    ["cpu", "平均 CPU", average("cpu")],
+    ["ram", "平均内存", average("memory")],
+    ["server", "节点在线率", 100],
+  ];
   return (
     '<section class="card pad resource"><div class="between ctitle"><h2>资源使用率</h2>' +
     B("nav:brokers", "查看节点" + I("right"), "textbtn") +
     '</div><div class="meters">' +
-    ["CPU", "内存", "磁盘"]
+    metrics
       .map(
-        (n, j) =>
+        ([icon, title, v]) =>
           '<div><div class="between"><span class="row">' +
-          I(["cpu", "ram", "disk"][j], "smicon") +
-          n +
+          I(icon, "smicon") +
+          title +
           "</span><b>" +
-          resource(j) +
+          v +
           '%</b></div><div class="meter"><i style="width:' +
-          resource(j) +
-          "%;background:" +
-          (resource(j) >= 75 ? "var(--ref-orange)" : "var(--ink)") +
-          '"></i></div></div>',
+          v +
+          '%;background:var(--ink)"></i></div></div>',
       )
       .join("") +
     "</div><footer>" +
-    I("server") +
-    "全部 " +
-    C()[1] +
-    " 个 Broker 的平均值</footer></section>"
+    I("clock") +
+    "运行时间 21 天 0 小时</footer></section>"
   );
 }
-const write = [
-  5.1, 5.7, 5.6, 6.7, 6.2, 7.4, 6.8, 7.3, 6.2, 5.4, 5.7, 5.3, 5.9, 7.2, 8.7, 8.4, 9.1, 8.5, 9.6, 9.3, 10.7,
-  9.4, 8.2, 8.4, 7.8, 8.3, 7.2, 6.7, 7.1, 6.6, 7.8, 8.1, 9.4, 10.4, 10.1, 10.6, 11.9, 10.7, 11.1, 9.3, 8.9,
-  9.4, 8.1, 8.3, 8.6, 9.7, 8.9, 9.1, 10.1, 10.4, 9.9, 11.2, 10.7, 12.1, 13.4, 12.4, 11.7, 11.9, 10.8, 11.3,
-  12.48,
-];
+// 时间窗口共用同一个最新采样点，长周期横轴显示日期。
 function chart() {
   if (!$("plot") || app.hidden) return;
   const plot = $("plot"),
     w = plot.clientWidth,
     h = plot.clientHeight,
-    l = 40,
-    r = w - 21,
+    l = 32,
+    r = w - 23,
     t = 12,
     b = h - 28,
-    unit = mode ? "MB/s" : "万条/s",
-    mult = mode ? 10 : 1,
-    scale = C()[8],
-    top = 16 * scale * mult;
+    flow = view === "performance",
+    unit = flow ? "MB/s" : "ms",
+    top = flow ? 8 : 12;
   const vals = [0, 1].map((j) =>
-    write.map((_, i) => {
-      const base = write[(i + epoch + { 15: 9, 60: 0, 360: 18, 1440: 32 }[range] + ci * 4) % 61];
-      return (
-        (base * (j ? 0.71 + 0.055 * Math.sin((i + epoch) * 0.4) : 1) +
-          (j ? 0.65 * Math.sin(i * 1.53) : 0) +
-          (mode ? 0.76 * Math.sin(i * 0.8) : 0)) *
-        mult *
-        scale
-      );
+    Array.from({ length: 61 }, (_, i) => {
+      const phase = (i - 60) * Math.log2(range / 60 + 1) * 0.28 + epoch * 0.24;
+      if (flow)
+        return sum(topics, (item) => item[j ? "read" : "write"]) + Math.sin(phase + j * Math.PI) * 1.2;
+      return j ? 9 + Math.cos(phase * 0.55) : 5 + Math.sin(phase);
     }),
   );
   const x = (i) => l + ((r - l) * i) / 60,
     y = (v) => b - ((b - t) * v) / top,
-    time = (i) => clock(at - (60 - i) * range * 1000, false),
-    fmt = (v) => v.toFixed(mode ? 1 : 2);
+    time = (i, full = false) => {
+      const stamp = at - (60 - i) * range * 1000,
+        d = new Date(stamp);
+      const date = p2(d.getMonth() + 1) + "/" + p2(d.getDate());
+      if (full) return date + " " + clock(stamp, false);
+      return range > 1440 ? date : clock(stamp, false);
+    },
+    fmt = (v) => Number(v.toFixed(2));
   $("legend").innerHTML = ["写入", "读取"]
     .map((name, j) =>
       B(
@@ -339,7 +260,7 @@ function chart() {
       Number(v.toFixed(1)) +
       "</text>";
   }
-  for (let i = 0; i <= 60; i += w < 465 ? 20 : 10)
+  for (let i = 0; i <= 60; i += range === 4320 || w < 465 ? 20 : 10)
     g += '<text x="' + x(i) + '" y="' + (h - 4) + '" text-anchor="middle">' + time(i) + "</text>";
   vals.forEach((points, j) => {
     if (hiddenSeries === j) return;
@@ -396,7 +317,7 @@ function chart() {
     q.hidden = false;
     q.innerHTML =
       "<b>" +
-      time(i) +
+      time(i, true) +
       "</b>" +
       vals
         .map((a, j) =>
@@ -413,28 +334,46 @@ function chart() {
     $("hover").hidden = true;
   };
 }
-function traffic() {
+function switches(items, current, cmd) {
   return (
-    '<section class="card pad"><div class="between ctitle"><h2>消息吞吐趋势</h2><div class="switch">' +
-    ["消息量", "流量"].map((s, i) => B("mode:" + i, s, i === mode ? "chosen" : "")).join("") +
-    '</div></div><div class="legend" id="legend"></div><div class="plot" id="plot"></div></section>'
+    '<div class="switch">' +
+    Object.entries(items)
+      .map(([key, title]) => B(cmd + ":" + key, title, key === String(current) ? "chosen" : ""))
+      .join("") +
+    "</div>"
   );
 }
-const rightLink = (k) => B("nav:" + k, "查看全部" + I("right"), "textbtn");
+function traffic() {
+  return (
+    '<section class="card pad"><div class="between ctitle"><h2>' +
+    (view === "performance" ? "消息流量趋势" : "消息读写耗时趋势") +
+    "</h2>" +
+    switches(ranges, range, "time") +
+    '</div><div class="legend" id="legend"></div><div class="plot" id="plot"></div></section>'
+  );
+}
 function data(k, i) {
-  const c = C(),
-    id = "broker-" + p2(i + 1),
-    topic = indexed(names, i),
-    group = indexed(consumers, i);
   if (k === "brokers")
     return [
-      id,
-      Math.floor((c[3] * 3) / c[1]) + (i < (c[3] * 3) % c[1] ? 1 : 0),
-      ...[0, 1, 2].map((j) => resource(j, i) + "%"),
-      resource(2, i) >= 80 ? "warn" : "ok",
+      "broker-" + p2(i + 1),
+      "192.0.2." + (11 + i),
+      9092,
+      brokers[i].cpu + "%",
+      brokers[i].memory + "%",
+      "ok",
     ];
-  if (k === "topics") return [topic, np(i), 3, "7 天", nl(Math.round((42000 * c[8]) / (i + 1))), "ok"];
-  if (k === "groups") return [group, topic, Math.min(np(i), [4, 3, 6, 2][i % 4]), nl(lag(i)), health(i)];
+  if (k === "topics") {
+    const t = topics[i];
+    return [t.name, t.partitions, 3, t.days + " 天", t.size + " GB", "ok"];
+  }
+  if (k === "groups")
+    return [
+      groups[i].name,
+      groups[i].topic,
+      nl(lag(i)),
+      rate(lag(i), topics[groupTopic(i)].messages),
+      health(i),
+    ];
   if (k === "alerts") {
     const a = alerts()[i];
     return [a.t, a.name, clock(at - a.time * 60000), read.has(a.id) ? "已读" : "未读", a.s];
@@ -445,36 +384,32 @@ function data(k, i) {
     u -= np(n);
     n++;
   }
-  return [
-    indexed(names, n) + " / " + u,
-    "broker-" + p2((i % c[1]) + 1),
-    "3 / 3",
-    nl(4381941 + 32983 * i),
-    "ok",
-  ];
+  return [names[n] + " / " + u, "broker-" + p2((i % brokers.length) + 1), "3 / 3", nl(offset(n, u)), "ok"];
 }
+// 将总偏移量和积压分配给各分区，余数逐个分摊，保证明细之和等于总数。
+const share = (total, n, i) => Math.floor(total / n) + Number(i < total % n);
+const offset = (t, i) => share(topics[t].messages, np(t), i);
 const fields = {
-  brokers: ["节点", "副本数", "CPU", "内存", "磁盘", "状态"],
-  topics: ["主题", "分区数", "副本因子", "保留时长", "磁盘 (MB)", "状态"],
-  groups: ["消费组", "主题", "成员数", "积压消息", "状态"],
+  brokers: ["节点", "主机地址", "端口", "CPU 使用率", "内存使用率", "状态"],
+  topics: ["主题", "分区数", "副本数", "保留时间", "容量", "状态"],
+  groups: ["消费组", "主题", "总延迟 (条)", "延迟率", "状态"],
   partitions: ["主题 / 分区", "Leader", "ISR / 副本", "末端偏移量", "状态"],
   alerts: ["告警", "关联对象", "触发时间", "阅读状态", "级别"],
 };
 function all(k) {
-  return Array.from(
-    {
-      length: {
-        brokers: C()[1],
-        topics: C()[2],
-        partitions: C()[3],
-        groups: C()[4],
+  const length = ci
+    ? 0
+    : {
+        brokers: brokers.length,
+        topics: topics.length,
+        partitions,
+        groups: groups.length,
         alerts: alerts().length,
-      }[k],
-    },
-    (_, i) => i,
-  );
+      }[k];
+  return Array.from({ length }, (_, i) => i);
 }
-function table(k, list, mini = false) {
+const groupState = (s) => (s === "warn" ? "缓慢" : "活跃");
+function table(k, list) {
   if (!list.length)
     return (
       '<div class="empty">' +
@@ -484,20 +419,10 @@ function table(k, list, mini = false) {
     );
   function cells(a, tag, head = false) {
     return a
-      .map((z, j) =>
-        mini && j === 2
-          ? ""
-          : "<" +
-            tag +
-            ' class="' +
-            (mini && j === 1 ? "hide-mid " : "") +
-            (k === "groups" && j === 3 ? "num" : "") +
-            '">' +
-            (head || j !== a.length - 1 ? z : status(z)) +
-            "</" +
-            tag +
-            ">",
-      )
+      .map((z, j) => {
+        const value = head || j !== a.length - 1 ? z : status(z, k === "groups" ? groupState(z) : states[z]);
+        return "<" + tag + ">" + value + "</" + tag + ">";
+      })
       .join("");
   }
   return (
@@ -512,44 +437,69 @@ function table(k, list, mini = false) {
     "</tbody></table></div>"
   );
 }
+function ranking() {
+  const sorted = all("topics")
+    .sort((a, b) => topics[b][dimension] - topics[a][dimension])
+    .slice(0, 10);
+  return (
+    '<section class="card ranking"><div class="between titlepad"><h2>主题性能 Top 10</h2>' +
+    switches(dimensions, dimension, "rank") +
+    '</div><div class="scroll"><table><thead><tr>' +
+    ["排名", "主题名称", dimensions[dimension], "数据倾斜", "分区数", "副本数", "状态"]
+      .map((title) => "<th>" + title + "</th>")
+      .join("") +
+    "</tr></thead><tbody>" +
+    sorted
+      .map((id, i) => {
+        const t = topics[id],
+          v = t[dimension];
+        const text =
+          dimension === "messages"
+            ? nl(v) + " 条"
+            : dimension === "size"
+              ? v + " GB"
+              : v.toFixed(2) + " MB/s";
+        return (
+          '<tr tabindex="0" data-do="detail:topics:' +
+          id +
+          '"><td>' +
+          (i + 1) +
+          "</td><td>" +
+          t.name +
+          "</td><td>" +
+          text +
+          "</td><td>正常 (0%)</td><td>" +
+          t.partitions +
+          "</td><td>3</td><td>" +
+          status("ok", "活跃") +
+          "</td></tr>"
+        );
+      })
+      .join("") +
+    "</tbody></table></div></section>"
+  );
+}
 function overview() {
+  // 与消费者组接口一致，按各组日志末端偏移量之和计算积压占比。
+  const lagRate = rate(
+    sum(groups, (_, i) => lag(i)),
+    sum(groups, (_, i) => topics[groupTopic(i)].messages),
+  );
   return (
     stats() +
     '<div class="grid">' +
     traffic() +
     resources() +
-    '<section class="card"><div class="between titlepad"><h2>消费积压 Top 5</h2>' +
-    rightLink("groups") +
+    ranking() +
+    '<section class="card pad"><div class="between ctitle"><h2>主题状态</h2>' +
+    B("nav:topics", "查看主题" + I("right"), "textbtn") +
     "</div>" +
-    table(
-      "groups",
-      all("groups")
-        .sort((a, b) => lag(b) - lag(a))
-        .slice(0, 5),
-      true,
-    ) +
-    '</section><section class="card"><div class="between titlepad"><h2>最新告警</h2>' +
-    rightLink("alerts") +
-    "</div>" +
-    (alerts()
-      .map((a) =>
-        B(
-          "detail:alerts:" + a.index,
-          '<div class="name"><span class="' +
-            a.s +
-            '">' +
-            I(a.s) +
-            "</span>" +
-            a.t +
-            '</div><div class="between"><span>' +
-            a.name +
-            "</span><span>" +
-            a.time +
-            " 分钟前</span></div>",
-          "feed",
-        ),
-      )
-      .join("") || '<div class="empty">' + I("ok") + "当前没有告警</div>") +
+    info("主题总数", topics.length) +
+    info("活跃 / 空闲", topics.length + " / 0") +
+    info("活跃占比", "100%") +
+    info("主题容量", sum(topics, (t) => t.size).toFixed(1) + " GB") +
+    info("消费积压率", lagRate) +
+    B("compare", "对比订单消费组" + I("right"), "textbtn") +
     "</section></div>"
   );
 }
@@ -583,29 +533,42 @@ function render() {
   const home = view === "home";
   $("content").innerHTML =
     '<div class="between pagehead"><div class="heading"><h1>' +
-    links[view][1] +
+    (home ? "集群概览" : links[view][1]) +
     '</h1><span class="pill">演示数据</span></div><div class="ctrl"><small class="pagetime">' +
     clock() +
     " 更新</small>" +
-    (home ? B("range", I("clock") + ranges[range] + I("chev"), "btn", "趋势时间范围") : "") +
     B("refresh", I("refresh"), "btn", "立即刷新") +
     B("auto", auto ? '<i class="dot live"></i> 30s' : "自动刷新", "btn hide-sm", "切换每 30 秒自动刷新") +
     "</div></div>" +
-    (home
-      ? overview()
-      : '<section class="card"><div class="between tabletools"><input type="search" id="find" aria-label="搜索列表" placeholder="搜索' +
-        links[view][1] +
-        '">' +
-        (["groups", "brokers", "alerts"].includes(view)
-          ? '<select id="filter" aria-label="状态"><option value="all">全部状态</option>' +
-            ["bad", "warn", "ok"]
-              .map((k) => '<option value="' + k + '">' + states[k] + "</option>")
-              .join("") +
-            "</select>"
-          : "") +
-        (view === "alerts" ? B("mark", "全部已读") : "") +
-        '</div><div id="records"></div></section>');
-  if (home) chart();
+    (ci
+      ? '<section class="card empty">验证集群暂无在线 Broker，尚未采集指标。' +
+        B("ci:0", "切回生产集群", "btn") +
+        "</section>"
+      : view === "performance"
+        ? traffic()
+        : home
+          ? overview()
+          : '<section class="card"><div class="between tabletools"><input type="search" id="find" aria-label="搜索列表" placeholder="搜索' +
+            links[view][1] +
+            '">' +
+            (["groups", "brokers", "alerts"].includes(view)
+              ? '<select id="filter" aria-label="状态"><option value="all">全部状态</option>' +
+                (view === "groups" ? ["warn", "ok"] : ["bad", "warn", "ok"])
+                  .map(
+                    (k) =>
+                      '<option value="' +
+                      k +
+                      '">' +
+                      (view === "groups" ? groupState(k) : states[k]) +
+                      "</option>",
+                  )
+                  .join("") +
+                "</select>"
+              : "") +
+            (view === "alerts" ? B("mark", "全部已读") : "") +
+            '</div><div id="records"></div></section>');
+  if (ci) return;
+  if (home || view === "performance") chart();
   else {
     $("find").value = query;
     $("find").oninput = () => {
@@ -680,9 +643,9 @@ function detail(k, i) {
   }
   let html =
       '<div class="between">' +
-      status(s) +
+      status(s, k === "groups" ? groupState(s) : states[s]) +
       "<small>" +
-      C()[0] +
+      clusterName() +
       "</small></div><h3>" +
       a[0] +
       "</h3>" +
@@ -692,27 +655,55 @@ function detail(k, i) {
         .join(""),
     more = "";
   if (k === "groups") {
-    let n = np(i),
-      part = Array.from({ length: n }, (_, u) =>
-        info("分区 " + u, nl(Math.floor(lag(i) / n) + (u < lag(i) % n ? 1 : 0)) + " 条"),
-      ).join("");
-    more = B("detail:topics:" + i, "查看关联主题", "solid") + "<h3>各分区积压</h3>" + part;
-  }
-  if (k === "brokers") more = info("节点 ID", i + 1) + info("运行状态", "在线") + info("磁盘告警阈值", "80%");
-  if (k === "topics") more = info("清理策略", "delete") + B("topicparts:" + i, "查看主题分区", "solid");
-  if (k === "alerts") {
-    const ob = alerts()[i];
+    const topic = groupTopic(i),
+      n = np(topic);
+    // 展示各分区的日志末端和已提交偏移量，二者之差为积压量。
+    const rows = Array.from({ length: n }, (_, u) => {
+      const end = offset(topic, u),
+        pending = share(lag(i), n, u);
+      return (
+        "<tr><td>" +
+        u +
+        "</td><td>" +
+        nl(end - pending) +
+        "</td><td>" +
+        nl(end) +
+        "</td><td>" +
+        nl(pending) +
+        "</td></tr>"
+      );
+    }).join("");
     more =
-      info("当前值", ob.for === "groups" ? nl(lag(ob.n)) + " 条" : resource(2, ob.n) + "%") +
-      info(
-        "触发条件",
-        ob.for === "groups"
-          ? "积压超过 " + (s === "bad" ? "20,000" : "10,000") + " 条"
-          : "磁盘使用率达到 80%",
-      ) +
-      B("detail:" + ob.for + ":" + ob.n, "查看关联对象", "solid") +
-      B("ai", "查看 AI 诊断示例", "textbtn");
+      B("detail:topics:" + topic, "查看关联主题", "solid") +
+      (topic === 0 ? B("ai", "AI 排查建议", "textbtn") : "") +
+      '<h3>各分区积压</h3><div class="scroll"><table class="offsets"><thead><tr><th>分区</th><th>已提交</th><th>日志末端</th><th>积压 (条)</th></tr></thead><tbody>' +
+      rows +
+      "</tbody></table></div>";
   }
+  if (k === "brokers")
+    more =
+      info("运行状态", "在线") +
+      info("运行时间", "21 天 0 小时") +
+      B("nav:performance", "查看流量趋势", "solid");
+  if (k === "topics") {
+    more =
+      info("清理策略", "delete") +
+      B("topicparts:" + i, "查看主题分区", "solid") +
+      (i === 0 ? B("expand", ticket ? "查看变更工单" : "申请增加分区", "btn") : "") +
+      "<h3>关联消费组</h3>" +
+      (all("groups")
+        .filter((g) => groupTopic(g) === i)
+        .map((g) =>
+          B("detail:groups:" + g, groups[g].name + " · 积压 " + nl(lag(g)) + " 条" + I("right"), "result"),
+        )
+        .join("") || "<p>没有关联消费组</p>");
+  }
+  if (k === "alerts")
+    more =
+      info("当前值", nl(lag(0)) + " 条") +
+      info("模拟触发条件", "积压超过 2,000 条") +
+      B("detail:groups:0", "查看关联消费组", "solid") +
+      B("ai", "查看 AI 助手示例", "textbtn");
   sheet(
     {
       brokers: "节点详情",
@@ -734,7 +725,11 @@ function search() {
     let found = "";
     for (let k of ["topics", "groups", "brokers"]) {
       const matches = all(k).filter((i) =>
-        data(k, i)[0].toLowerCase().includes(q.value.trim().toLowerCase()),
+        data(k, i)
+          .slice(0, k === "groups" ? 2 : 1)
+          .join(" ")
+          .toLowerCase()
+          .includes(q.value.trim().toLowerCase()),
       );
       found +=
         "<h3>" +
@@ -755,40 +750,91 @@ function search() {
   q.oninput();
   q.focus();
 }
-function ai() {
-  const a = alerts(),
-    n = a.filter((o) => o.for === "groups").length;
+// 使用固定问题和当前快照演示只读排查，不发送模型请求。
+function ai(question = "lag") {
+  if (ci) {
+    sheet("AI 助手", "<p>验证集群还没有采集数据，请先检查 Broker 连接与采集任务。</p>");
+    return;
+  }
+  const answers = {
+    lag: [
+      "仓库为何迟迟没有收到订单？",
+      "orders.created 的 warehouse-sync 积压 " +
+        nl(lag(0)) +
+        " 条，order-indexer 只积压 " +
+        lag(1) +
+        " 条。优先检查仓库同步实例和下游写入耗时。",
+      B("compare", "对比两个消费组", "solid"),
+    ],
+    parts: [
+      "有热点分区吗？",
+      "warehouse-sync 的 12 个分区各积压约 " +
+        Math.round(lag(0) / 12) +
+        " 条，分布接近。继续对照下一次采集结果，确认积压是否持续增加。",
+      B("detail:groups:0", "检查分区偏移量", "solid"),
+    ],
+    expand: [
+      "需要增加分区吗？",
+      "先确认消费并行度受分区数限制，并检查下游写入能力。增加分区可能改变消息键的分区映射。申请后须由另一位管理员审批。",
+      B("detail:topics:0", "查看订单主题", "solid"),
+    ],
+  };
+  const [title, answer, action] = answers[question];
   sheet(
-    "AI 诊断",
+    "AI 助手",
     '<div class="between"><b>' +
-      C()[0] +
-      '</b><span class="pill">模拟分析</span></div><div class="summary"><b class="row">' +
-      I("star") +
-      (n ? "优先排查消费速度" : "集群状态正常") +
+      clusterName() +
+      '</b><span class="pill">模拟分析</span></div><div class="summary"><b>' +
+      title +
       "</b><p>" +
-      (!n
-        ? "所有 Broker 均在线，没有消费组超过积压阈值。可继续观察读取速度与写入速度的变化。"
-        : "检测到 " +
-          n +
-          " 个消费组积压，order-processor 积压最高，当前为 " +
-          nl(lag(0)) +
-          " 条。建议先核对消费速率、下游写入耗时与最近的发布记录。") +
-      "</p></div>" +
-      a
-        .map(
-          (o) =>
-            "<h3>" +
-            o.name +
-            "</h3><p>" +
-            (o.for === "groups"
-              ? "比较各分区积压量。若各分区同步增长，检查消费实例负载和下游服务延迟。若只有个别分区增长，检查热点键分布。"
-              : "当前使用率为 83%，高于集群平均水平。检查日志保留周期和副本分布，确认是否需要扩容。") +
-            "</p>" +
-            B("detail:" + o.for + ":" + o.n, "查看详情" + I("right"), "textbtn"),
-        )
+      answer +
+      "</p>" +
+      action +
+      "</div><h3>继续提问</h3>" +
+      Object.entries(answers)
+        .filter(([key]) => key !== question)
+        .map(([key, [label]]) => B("ai:" + key, label + I("right"), "result"))
         .join("") +
-      "<h3>分析范围</h3><p>基于当前演示快照生成的规则示例，未连接模型或真实集群。</p>",
+      "<p>仅使用演示数据，未连接模型或 Kafka 集群。</p>",
   );
+}
+// 工单只保存在本次演示中，待审批期间主题分区数保持不变。
+function expansion() {
+  const title = "<h3>orders.created</h3>" + info("当前分区数", np(0));
+  if (ticket) {
+    sheet(
+      "变更工单",
+      title +
+        info("目标分区数", ticket.count) +
+        info("状态", "待审批") +
+        '<p id="reason"></p><p>等待另一位管理员审批。演示不会修改实际集群。</p>' +
+        B("detail:topics:0", "返回主题", "solid"),
+    );
+    $("reason").textContent = ticket.reason;
+    return;
+  }
+  sheet(
+    "申请增加分区",
+    title +
+      '<form id="request"><label>目标分区总数<input required type="number" min="13" value="18" name="count"></label><label>申请原因<input required maxlength="120" name="reason" placeholder="请说明扩分区的原因"></label><p>分区只能增加，按键分区的消息可能改变顺序。</p><button class="solid" type="button" id="apply">模拟提交工单</button></form>',
+  );
+  // 只执行本地校验，保持 iframe 禁止对外提交表单。
+  $("apply").onclick = () => {
+    if (!$("request").reportValidity()) return;
+    const form = new FormData($("request")),
+      reason = form.get("reason").trim();
+    if (!reason) {
+      toast("请填写申请原因");
+      return;
+    }
+    ticket = { count: Number(form.get("count")), reason };
+    expansion();
+  };
+}
+function compare() {
+  go("groups");
+  $("find").value = names[0];
+  $("find").oninput();
 }
 function openMenu(el, list) {
   const m = $("menu");
@@ -812,7 +858,7 @@ function openMenu(el, list) {
 function tick() {
   epoch++;
   at = Date.now();
-  if (view === "home") render();
+  if (ci || view === "home" || view === "performance") render();
   else {
     const t = document.querySelector(".pagetime");
     if (t) t.textContent = clock() + " 更新";
@@ -829,12 +875,12 @@ function setAuto(on) {
 }
 function perform(el) {
   const [cmd, v, j] = el.dataset.do.split(":");
-  if (!["theme", "cluster", "range"].includes(cmd)) $("menu").hidden = true;
+  if (cmd !== "cluster") $("menu").hidden = true;
   switch (cmd) {
     case "cluster":
       openMenu(
         el,
-        clusters.map((c, i) => ["ci:" + i, "server", c[0], ci === i]),
+        clusters.map((c, i) => ["ci:" + i, "server", c, ci === i]),
       );
       break;
     case "ci":
@@ -842,12 +888,6 @@ function perform(el) {
       epoch = 0;
       at = Date.now();
       go(view);
-      break;
-    case "range":
-      openMenu(
-        el,
-        Object.entries(ranges).map(([k, x]) => ["time:" + k, "clock", x, +k === range]),
-      );
       break;
     case "time":
       range = +v;
@@ -872,9 +912,15 @@ function perform(el) {
     case "nav":
       go(v);
       break;
-    case "mode":
-      mode = +v;
-      render();
+    case "rank":
+      dimension = v;
+      document.querySelector(".ranking").outerHTML = ranking();
+      break;
+    case "compare":
+      compare();
+      break;
+    case "expand":
+      expansion();
       break;
     case "line":
       hiddenSeries = hiddenSeries === +v ? -1 : +v;
@@ -895,7 +941,7 @@ function perform(el) {
     }
     case "topicparts":
       go("partitions");
-      $("find").value = indexed(names, +v) + " /";
+      $("find").value = names[+v] + " /";
       $("find").oninput();
       break;
     case "prev":
@@ -910,7 +956,7 @@ function perform(el) {
       toast("告警已标为已读");
       break;
     case "ai":
-      ai();
+      ai(v);
       break;
     case "close":
       closeSheet();
@@ -962,19 +1008,25 @@ window.addEventListener("message", (e) => {
   if (e.source !== parent || !e.data) return;
   if (e.data.theme) root.dataset.theme = e.data.theme;
   if (e.data.route) {
+    // 重新进入演示时清除上一轮的临时提示和菜单。
+    clearTimeout(toastTimer);
+    $("toast").hidden = $("menu").hidden = true;
     setAuto(false);
     ci = 0;
     epoch = 0;
     at = Date.now();
-    mode = 0;
+    dimension = "messages";
+    ticket = null;
+    read.clear();
     range = 60;
     hiddenSeries = -1;
     app.classList.remove("fold");
     root.toggleAttribute("mini", e.data.route === "mini");
     go("home");
     if (e.data.route === "ai") ai();
-    if (e.data.route === "lag") detail("groups", 0);
+    if (e.data.route === "lag") compare();
     if (e.data.route === "cluster") go("brokers");
+    if (e.data.route === "orders") detail("topics", 0);
     if (e.data.route === "alerts") detail("alerts", 0);
   }
 });

@@ -897,3 +897,76 @@ dialog p {
     grid-template-columns: 1fr 1fr;
   }
 }
+/* 部署说明与历史版本分开展示，长文件名在手机上自动折行。 */
+.guide {
+  border-top: 1px solid var(--line);
+  padding: 48px 0;
+}
+.guide h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  margin: 0 0 18px;
+}
+.guide summary {
+  cursor: pointer;
+  padding: 13px 0;
+  font-weight: 550;
+}
+.guide p {
+  max-width: 820px;
+  margin: 0 0 18px;
+  color: var(--dim);
+}
+.guide code,
+.install code {
+  overflow-wrap: anywhere;
+}
+#archive hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 24px 0;
+}
+#news li {
+  margin: 10px 0;
+}
+#news ul {
+  padding-inline-start: 20px;
+  margin-bottom: 24px;
+}
+@media (max-width: 410px) {
+  .tabs {
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .tabs button {
+    font-size: 0.84rem;
+  }
+}
+/* 小屏幕上保留两种下载格式和完整的安装标签。 */
+.packages {
+  gap: 12px;
+}
+.packages .cta {
+  white-space: nowrap;
+}
+.install .tabs {
+  gap: clamp(6px, 1.5vw, 22px);
+  justify-content: space-between;
+}
+.install p a {
+  display: block;
+  width: fit-content;
+  margin-top: 10px;
+}
+@media (max-width: 480px) {
+  .packages .cta {
+    padding-inline: 10px;
+    font-size: 0.81rem;
+    gap: 4px;
+  }
+  .packages {
+    gap: 8px;
+  }
+  .install .tabs button {
+    font-size: clamp(0.75rem, 3.4vw, 0.88rem);
+  }
+}

@@ -1374,3 +1374,70 @@ html[mini] .top .tools:after {
     height: 203px;
   }
 }
+/* 长标题和筛选按钮在窄屏内自然换行，表格保留独立横向滚动。 */
+.ctitle,
+.ranking .titlepad {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.switch {
+  flex-wrap: wrap;
+}
+.stat .between svg {
+  color: var(--dim);
+  width: 17px;
+}
+.stat small {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+}
+.ranking td,
+.ranking th,
+.offsets td,
+.offsets th {
+  padding: 0 8px;
+  font-size: 12px;
+}
+.offsets tr {
+  cursor: default;
+}
+.detail {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.detail span {
+  color: var(--dim);
+}
+.detail + .textbtn,
+#sheet .btn,
+#sheet .textbtn {
+  margin-top: 16px;
+}
+#request label {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+  font-size: 14px;
+}
+#reason {
+  overflow-wrap: anywhere;
+}
+#request input {
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .switch button {
+    padding: 5px 7px;
+  }
+  .stat small {
+    font-size: 11px;
+  }
+  .legend {
+    gap: 10px;
+  }
+}

@@ -47,7 +47,8 @@ const tell = (route) => frame.contentWindow.postMessage({ theme, route }, "*");
 function appearance() {
   root.lang = lang;
   root.dataset.theme = theme;
-  document.title = lang === "en" ? "EFAK — Kafka monitoring with AI" : "EFAK — Kafka 智能监控与诊断";
+  document.title =
+    lang === "en" ? "EFAK v6.0.0 — Kafka monitoring with AI" : "EFAK v6.0.0 — Kafka 智能监控与诊断";
   $("appearance").innerHTML = icon(theme === "system" ? "monitor" : theme === "light" ? "sun" : "moon");
   $("appearance").title =
     lang === "en"
@@ -258,7 +259,9 @@ function resize() {
   box.style.height = height * zoom + "px";
   frame.style.cssText = "width:" + width + "px;height:" + height + "px;transform:scale(" + zoom + ")";
 }
+let demoRoute = "mini";
 function launch(route) {
+  demoRoute = route;
   scrollTopY = window.scrollY;
   lastFocus = document.activeElement;
   expanded = true;
@@ -297,22 +300,32 @@ addEventListener("resize", resize);
 // 等待沙盒内的演示页面加载后，同步主题和预览状态。
 frame.onload = () => {
   resize();
-  tell(expanded ? "home" : "mini");
+  tell(expanded ? demoRoute : "mini");
 };
 // 本地文件已由浏览器隔离，允许加载同目录的演示资源。
 if (location.protocol === "file:") frame.sandbox.add("allow-same-origin");
 frame.src = "demo.html";
 appearance();
 resize();
-$("lags").innerHTML = Array.from(
-  { length: 7 },
-  (_, i) =>
-    '<div class="minirow">Partition ' +
-    i +
+// 使用与控制台一致的快照，条形长度按当前指标的上限换算。
+function exampleRow(name, value, width) {
+  return (
+    '<div class="minirow">' +
+    name +
     "<b>" +
-    (i > 4 ? "4,065" : "4,066") +
-    '</b><div><i style="background:var(--ref-blue);width:81.3%"></i></div></div>',
-).join("");
+    value +
+    '</b><div><i style="width:' +
+    width +
+    '%"></i></div></div>'
+  );
+}
+$("memory").innerHTML = sample.brokers
+  .map((b, i) => exampleRow("broker-0" + (i + 1), b.memory + "%", b.memory))
+  .join("");
+$("lags").innerHTML = sample.groups
+  .filter((g) => g.topic === "orders.created")
+  .map((g) => exampleRow(g.name, g.lag.toLocaleString("en-US"), (g.lag / sample.groups[0].lag) * 100))
+  .join("");
 const folds = all(".fold");
 function focusFeature(i) {
   folds.forEach((f, j) => {
@@ -324,23 +337,37 @@ function focusFeature(i) {
 folds.forEach((f, i) => (f.firstElementChild.onclick = () => focusFeature(i)));
 focusFeature(0);
 const tabs = all(".tabs button");
+// 各安装方式分别维护命令，避免把旧版仓库的启动方式用于新版安装包。
+const commands = {
+  run: "bash efak-ai-6.0.0.run",
+  tar: "tar -xzf efak-ai-6.0.0.tar.gz\ncd efak-ai-6.0.0\n./install.sh",
+  local: "./install.sh --local",
+  build: "bash build-package.sh",
+};
 function install(i) {
+  const panel = tabs[i].dataset.panel;
   tabs.forEach((b, j) => {
     b.tabIndex = i === j ? 0 : -1;
     b.setAttribute("aria-selected", i === j);
+    $(b.dataset.panel).hidden = i !== j;
   });
-  $("commands").hidden = i === 2;
-  $("archive").hidden = i !== 2;
-  $("need").hidden = i !== 0;
-  $("build").hidden = i !== 1;
-  $("cmd").textContent =
-    "git clone https://github.com/smartloli/EFAK.git\ncd EFAK\n" +
-    (i ? "bash build-package.sh" : "docker compose up -d");
+  $("commands").hidden = panel === "archive";
+  $("cmd").textContent = commands[panel] || "";
+  clearTimeout(to);
+  $("copy").innerHTML = normal;
 }
+const normal = $("copy").innerHTML;
+let to;
 tabs.forEach((b, i) => (b.onclick = () => install(i)));
+// 点击下载后同步切换命令，避免复制另一种安装包的步骤。
+all("[data-package]").forEach((link) => {
+  link.addEventListener("click", () =>
+    install(tabs.findIndex((tab) => tab.dataset.panel === link.dataset.package)),
+  );
+});
 install(0);
-document.querySelector(".actions a").onclick = () => install(1);
-document.querySelector('nav a[href="#download"]').onclick = () => install(0);
+all('a[href="#download"]').forEach((a) => (a.onclick = () => install(0)));
+$("start").addEventListener("click", () => $("news").close());
 // 键盘用户可用方向键切换安装方式。
 document.querySelector(".tabs").onkeydown = (e) => {
   const next = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
@@ -355,8 +382,6 @@ function revealAuthor() {
 }
 addEventListener("hashchange", revealAuthor);
 revealAuthor();
-const normal = $("copy").innerHTML;
-let to;
 $("copy").onclick = async () => {
   const txt = $("cmd").textContent;
   try {
