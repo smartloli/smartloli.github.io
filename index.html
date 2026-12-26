@@ -320,9 +320,6 @@ M777 462C774 499 759 514 721 517C759 521 774 535 777 573C781 535 795 521 833 517
                 >Start Docker on Linux, macOS or WSL2, then run the command in your downloads folder. The
                 installer starts EFAK, MySQL and Redis with Compose v2.</en
               >
-              <a href="https://github.com/smartloli/efak-ai-bigfile/blob/main/efak-package/efak-ai-6.0.0.run"
-                ><zh>在 GitHub 查看 .run</zh><en>View .run on GitHub</en></a
-              >
             </p>
             <p id="tar" hidden>
               <zh
@@ -332,10 +329,6 @@ M777 462C774 499 759 514 721 517C759 521 774 535 777 573C781 535 795 521 833 517
               <en
                 >Extract the archive in your downloads folder. The script uses Docker Compose v2 by default.
                 To use existing MySQL and Redis services, switch to Local after extraction.</en
-              >
-              <a
-                href="https://github.com/smartloli/efak-ai-bigfile/blob/main/efak-package/efak-ai-6.0.0.tar.gz"
-                ><zh>在 GitHub 查看 .tar.gz</zh><en>View .tar.gz on GitHub</en></a
               >
             </p>
             <p id="local" hidden>
@@ -572,7 +565,10 @@ M777 462C774 499 759 514 721 517C759 521 774 535 777 573C781 535 795 521 833 517
         <h3>EFAK v6.0.0</h3>
         <button id="dismiss" aria-label="关闭 Close"><i data-i="close"></i></button>
       </div>
-      <p><zh>版本亮点</zh><en>Release highlights</en></p>
+      <p>
+        <zh>版本亮点</zh><en>Release highlights</en> ·
+        <time datetime="2026-12-26"><zh>2026 年 12 月 26 日</zh><en>Dec 26, 2026</en></time>
+      </p>
       <ul>
         <li>
           <zh>监控 Broker 在线率、读写耗时和消费积压。</zh>
@@ -586,9 +582,12 @@ M777 462C774 499 759 514 721 517C759 521 774 535 777 573C781 535 795 521 833 517
           <zh>支持 AI 辅助诊断，可按集群设置 MCP 密钥权限。</zh>
           <en>Diagnose issues with AI and scope MCP key permissions by cluster.</en>
         </li>
-        <li>
-          <zh>提供 .run 一键安装和 .tar.gz 解压安装，支持 Docker 和本地部署。</zh>
-          <en>Choose the .run installer or .tar.gz archive for Docker or local deployment.</en>
+        <li class="release-install">
+          <span class="full">
+            <zh>提供 .run 一键安装和 .tar.gz 解压安装，支持 Docker 和本地部署。</zh>
+            <en>Install with .run or .tar.gz for Docker or local deployment.</en>
+          </span>
+          <span class="compact"><zh>支持 .run 和 .tar.gz 安装。</zh><en>Install via .run or .tar.gz.</en></span>
         </li>
       </ul>
       <a id="start" class="cta primary" href="#download"><zh>部署 v6.0.0</zh><en>Set up v6.0.0</en></a>

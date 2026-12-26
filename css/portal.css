@@ -647,7 +647,7 @@ body.playing .intro {
 dialog {
   color: var(--ink);
   background: var(--paper);
-  width: min(520px, 92%);
+  width: min(38rem, 92%);
   border-radius: 20px;
   padding: 28px;
   border: 1px solid var(--line);
@@ -924,6 +924,18 @@ dialog p {
   border: 0;
   border-top: 1px solid var(--line);
   margin: 24px 0;
+}
+/* 小屏使用短版安装说明，避免弹窗出现横向滚动。 */
+.release-install .compact {
+  display: none;
+}
+@media (max-width: 40rem) {
+  .release-install .full {
+    display: none;
+  }
+  .release-install .compact {
+    display: inline;
+  }
 }
 #news li {
   margin: 10px 0;
