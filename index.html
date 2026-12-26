@@ -1,488 +1,483 @@
-﻿<!DOCTYPE html>
-<!--[if lt IE 7 ]><html class="ie ie6" lang="en"> <![endif]-->
-<!--[if IE 7 ]><html class="ie ie7" lang="en"> <![endif]-->
-<!--[if IE 8 ]><html class="ie ie8" lang="en"> <![endif]-->
-<!--[if (gte IE 9)|!(IE)]><!-->
-<html lang="en">
-<!--<![endif]-->
+<!doctype html>
+<html lang="zh-CN" data-theme="system">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EFAK — Kafka 智能监控与诊断</title>
+    <meta
+      name="description"
+      content="EFAK（Kafka Eagle）开源 Kafka 监控与管理平台。体验多集群监控、消费积压追踪与 AI 诊断，查看部署文档和下载选项。"
+    />
+    <link rel="icon" href="img/logo/efak.svg" />
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/portal.css" />
+  </head>
+  <body id="home">
+    <header>
+      <div class="wrap bar">
+        <a href="#home" class="brand"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="-3 5 1254 1254"
+            width="512"
+            height="512"
+            role="img"
+            aria-label="EFAK"
+          >
+            <title>EFAK</title>
 
-<head>
-	<link rel="icon" type="image/png" href="img/favicon.ico" />
-	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+            <circle cx="624" cy="632" r="578" fill="var(--efak-logo)" />
+            <path
+              fill="var(--efak-wing)"
+              fill-rule="evenodd"
+              d="M259 868
+C221 824 217 760 247 711
+C320 590 459 511 600 465
+C758 413 951 401 1039 311
+C997 441 924 550 820 596
+C727 637 626 642 540 664
+C709 676 845 639 934 578
+C854 731 745 756 584 756
+C523 756 477 751 429 778
+C564 800 715 800 813 752
+C728 863 625 874 502 873
+C422 873 316 877 345 978
+C274 909 314 778 400 692
+C465 620 574 543 654 518
+C491 532 232 753 259 868Z
+M777 462C774 499 759 514 721 517C759 521 774 535 777 573C781 535 795 521 833 517C795 514 781 499 777 462Z"
+            />
+          </svg>
+          EFAK</a
+        >
+        <nav id="nav">
+          <a href="#product"><zh>产品功能</zh><en>Features</en></a
+          ><a href="#download"><zh>快速开始</zh><en>Quick start</en></a
+          ><a href="https://github.com/smartloli/EFAK/blob/main/README.md"><zh>文档</zh><en>Docs</en></a
+          ><a href="https://www.cnblogs.com/smartloli/"><zh>博客</zh><en>Blog</en></a
+          ><a href="#community"><zh>社区</zh><en>Community</en></a>
+        </nav>
+        <div class="bar-right">
+          <a href="https://github.com/smartloli/EFAK" class="github" aria-label="GitHub"
+            ><svg viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 .7A11.6 11.6 0 0 0 8.33 23.3c.59.1.8-.25.8-.56v-2.16c-3.26.71-3.95-1.38-3.95-1.38-.53-1.35-1.3-1.71-1.3-1.71-1.06-.72.09-.71.09-.71 1.17.08 1.79 1.2 1.79 1.2 1.05 1.79 2.75 1.27 3.42.97.1-.75.41-1.27.75-1.56-2.6-.29-5.34-1.29-5.34-5.79 0-1.27.45-2.31 1.2-3.13-.12-.3-.52-1.49.12-3.1 0 0 .98-.31 3.21 1.19a11.4 11.4 0 0 1 5.83 0c2.23-1.5 3.21-1.19 3.21-1.19.65 1.61.25 2.8.13 3.1.75.82 1.2 1.86 1.2 3.13 0 4.5-2.75 5.49-5.36 5.78.42.37.79 1.08.79 2.18v3.18c0 .31.21.67.81.55A11.6 11.6 0 0 0 12 .7Z"
+              /></svg
+            ><span>GitHub</span></a
+          ><i class="pipe"></i>
+          <button class="iconbtn" id="locale"><i data-i="world"></i><zh>EN</zh><en>中文</en></button>
+          <button class="iconbtn" id="appearance" aria-expanded="false"></button>
+          <button class="iconbtn navtoggle" id="mobile" aria-label="菜单 Menu" aria-expanded="false">
+            <i data-i="menu"></i>
+          </button>
+        </div>
+        <div id="picker" hidden>
+          <button data-theme="system"><i data-i="monitor"></i><zh>跟随系统</zh><en>System</en></button
+          ><button data-theme="light"><i data-i="sun"></i><zh>浅色</zh><en>Light</en></button
+          ><button data-theme="dark"><i data-i="moon"></i><zh>深色</zh><en>Dark</en></button>
+          <hr style="border: 0; border-top: 1px solid var(--line); margin: 5px" />
+          <button id="motion"></button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <canvas id="stream" aria-hidden="true"></canvas>
+        <div class="lead">
+          <button class="badge" id="changelog">
+            <i data-i="stars"></i><b>EFAK v5.1.0</b><span><zh>查看更新</zh><en>What's new</en></span>
+          </button>
+          <h1>
+            <zh><strong>Kafka</strong> 智能监控与诊断</zh><en>Kafka monitoring with AI</en>
+          </h1>
+          <p>
+            <zh>开源的 Kafka 监控与管理平台。掌握集群状态，追踪消费积压，用 AI 排查异常。</zh
+            ><en
+              >Monitor your clusters, track consumer lag and investigate alerts with AI.<br />Open source and
+              self-hosted.</en
+            >
+          </p>
+          <div class="actions">
+            <button class="cta primary" data-open="home">
+              <i data-i="play"></i><zh>在线体验</zh><en>Try the demo</en>
+            </button>
+            <a class="cta" href="#download"><i data-i="download"></i><zh>获取 EFAK</zh><en>Get EFAK</en></a>
+          </div>
+        </div>
+        <div id="showcase">
+          <div id="demohead">
+            <span><zh>EFAK　/　交互演示</zh><en>EFAK　/　Demo · Chinese UI</en></span
+            ><button id="exit"><i data-i="close"></i><zh>退出演示</zh><en>Close demo</en></button>
+          </div>
+          <div id="port">
+            <iframe title="EFAK 集群概览 · Interactive demo" tabindex="-1" sandbox="allow-scripts"></iframe>
+          </div>
+          <button id="peek" data-open="home" aria-label="打开控制台演示 Open demo">
+            <span><i data-i="expand"></i></span>
+          </button>
+        </div>
+        <p class="caption">
+          <zh>点击预览即可操作控制台，演示使用模拟数据</zh
+          ><en>Open the interactive demo with sample data. The console is in Chinese.</en>
+        </p>
+      </div>
+      <section class="tint block" id="product">
+        <div class="wrap cases">
+          <div>
+            <div class="kicker"><i data-i="pulse"></i><zh>产品功能</zh><en>Inside EFAK</en></div>
+            <h2><zh>消息积压在哪里？</zh><en>Where is the lag?</en></h2>
+            <div class="folds">
+              <div class="fold on">
+                <button><zh>监控集群资源</zh><en>Check cluster health</en></button>
+                <div class="desc">
+                  <p>
+                    <zh
+                      >查看每个 Broker 的
+                      CPU、内存和磁盘占用。集群平均值正常时，也能发现快要写满的单个节点。</zh
+                    ><en
+                      >Compare disk, memory and CPU usage across brokers. A cluster average can hide a single
+                      disk running out of room.</en
+                    >
+                  </p>
+                  <button class="featurelink" data-open="cluster">
+                    <zh>查看节点示例</zh><en>Explore brokers</en>
+                  </button>
+                </div>
+              </div>
+              <div class="fold">
+                <button><zh>定位消费积压</zh><en>Trace consumer lag</en></button>
+                <div class="desc">
+                  <p>
+                    <zh
+                      >从告警进入消费组，逐个比较分区的积压量，判断是个别分区负载过高，还是整个消费组都跟不上。</zh
+                    ><en
+                      >Follow an alert to its consumer group and compare partitions to tell a single hot
+                      partition from a group-wide slowdown.</en
+                    >
+                  </p>
+                  <button class="featurelink" data-open="lag">
+                    <zh>查看分区积压</zh><en>Inspect consumer lag</en>
+                  </button>
+                </div>
+              </div>
+              <div class="fold">
+                <button><zh>用 AI 排查异常</zh><en>Investigate with AI</en></button>
+                <div class="desc">
+                  <p>
+                    <zh
+                      >结合当前集群的指标向 AI 提问，获取排查建议。可按需接入 OpenAI、Claude 或 DeepSeek。</zh
+                    ><en
+                      >Ask questions about cluster metrics and get suggestions for your next check. Connect
+                      OpenAI, Claude or DeepSeek.</en
+                    >
+                  </p>
+                  <button class="featurelink" data-open="ai">
+                    <zh>查看诊断示例</zh><en>See a sample diagnosis</en>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="example" aria-live="polite">
+            <div class="flex">
+              <span>prod-kafka-01</span><span><zh>示例数据</zh><en>Sample data</en></span>
+            </div>
+            <div class="scene">
+              <h3><zh>Broker 磁盘使用率</zh><en>Broker disk usage</en></h3>
+              <p>
+                <zh>单节点告警阈值 80% · 集群平均 76%</zh><en>Alert threshold 80% · Cluster average 76%</en>
+              </p>
+              <div class="minirow">
+                broker-01<b>78%</b>
+                <div><i style="width: 78%"></i></div>
+              </div>
+              <div class="minirow">
+                broker-02<b>74%</b>
+                <div><i style="width: 74%"></i></div>
+              </div>
+              <div class="minirow">
+                broker-03<b class="danger"><i data-i="warning"></i>83%</b>
+                <div><i style="width: 83%; background: var(--ref-red)"></i></div>
+              </div>
+              <div class="minirow">
+                broker-04<b>69%</b>
+                <div><i style="width: 69%"></i></div>
+              </div>
+            </div>
+            <div class="scene" hidden>
+              <h3>order-processor</h3>
+              <p>
+                <zh>积压 28,460 条消息，分布在 7 个分区</zh
+                ><en>28,460 pending messages across 7 partitions</en>
+              </p>
+              <div id="lags"></div>
+            </div>
+            <div class="scene" hidden>
+              <div class="chat"><zh>订单消息为什么会积压？</zh><en>Why are order events backing up?</en></div>
+              <div class="ans">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="-3 5 1254 1254"
+                  width="512"
+                  height="512"
+                  role="img"
+                  aria-label="EFAK"
+                >
+                  <title>EFAK</title>
 
-	<title>EFAK</title>
+                  <circle cx="624" cy="632" r="578" fill="var(--efak-logo)" />
+                  <path
+                    fill="var(--efak-wing)"
+                    fill-rule="evenodd"
+                    d="M259 868
+C221 824 217 760 247 711
+C320 590 459 511 600 465
+C758 413 951 401 1039 311
+C997 441 924 550 820 596
+C727 637 626 642 540 664
+C709 676 845 639 934 578
+C854 731 745 756 584 756
+C523 756 477 751 429 778
+C564 800 715 800 813 752
+C728 863 625 874 502 873
+C422 873 316 877 345 978
+C274 909 314 778 400 692
+C465 620 574 543 654 518
+C491 532 232 753 259 868Z
+M777 462C774 499 759 514 721 517C759 521 774 535 777 573C781 535 795 521 833 517C795 514 781 499 777 462Z"
+                  />
+                </svg>
+                <p>
+                  <zh
+                    >7 个分区各积压约 4,066 条消息，分布接近。建议先对比写入和消费速度，再检查 4
+                    个消费实例的处理耗时，以及下游数据库的写入延迟。</zh
+                  ><en
+                    >Lag is evenly distributed at about 4,066 messages per partition. Compare production and
+                    consumption rates, then check processing time on all four consumers and downstream
+                    database latency.</en
+                  >
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="block wrap split" id="download">
+        <div>
+          <div class="kicker"><i data-i="terminal"></i><zh>快速开始</zh><en>Quick start</en></div>
+          <h2><zh>在你的环境中运行 EFAK</zh><en>Run EFAK locally</en></h2>
+          <p>
+            <zh>使用 Docker Compose 启动，或从源码构建安装包。接入第一个集群前，请先阅读配置说明。</zh
+            ><en
+              >Start with Docker Compose or build a package from source. Review configuration before
+              connecting your first cluster.</en
+            >
+          </p>
+          <div class="links">
+            <a class="primary cta small" href="https://github.com/smartloli/EFAK/blob/main/README.md"
+              ><i data-i="book"></i><zh>阅读文档</zh><en>Read the docs</en></a
+            ><a class="featurelink" href="https://github.com/smartloli/EFAK"
+              ><zh>查看源码</zh><en>View source</en></a
+            >
+          </div>
+        </div>
+        <div class="install">
+          <div class="tabs" role="tablist">
+            <button role="tab">Docker</button><button role="tab"><zh>源码构建</zh><en>Build</en></button
+            ><button role="tab"><zh>历史下载</zh><en>Archive</en></button>
+          </div>
+          <div id="commands">
+            <div class="terminal">
+              <div class="flex">
+                Terminal<button id="copy"><i data-i="copy"></i><zh>复制</zh><en>Copy</en></button>
+              </div>
+              <pre id="cmd"></pre>
+            </div>
+            <p id="need">
+              <zh
+                >准备 Docker 与 Compose。启动后访问
+                <code>localhost:8080</code>，在开放网络访问前修改默认凭据。</zh
+              ><en
+                >Requires Docker and Compose. Visit <code>localhost:8080</code> after startup. Change default
+                credentials before exposing the service.</en
+              >
+            </p>
+            <p id="build" hidden>
+              <zh
+                >从主分支构建 v5.1.0。运行环境请准备 JDK 17、MySQL 8 和 Redis 6
+                或以上版本，具体步骤见项目文档。</zh
+              ><en
+                >Build from the main branch. See project setup instructions for JDK 17, MySQL 8 and Redis 6 or
+                later.</en
+              >
+            </p>
+          </div>
+          <div hidden id="archive">
+            <h3>EFAK v5.0.0</h3>
+            <p>
+              <zh>以下文件适用于 v5.0.0。如需 v5.1.0，请选择源码构建。</zh
+              ><en>These files are for v5.0.0. Select Build for v5.1.0.</en>
+            </p>
+            <div class="links">
+              <a
+                class="cta small"
+                href="https://media.githubusercontent.com/media/smartloli/efak-ai-bigfile/refs/heads/main/efak-package/efak-ai-5.0.0.tar.gz"
+                ><i data-i="download"></i><zh>安装包</zh><en>Binary</en> .tar.gz</a
+              ><a class="featurelink" href="https://github.com/smartloli/EFAK/archive/refs/tags/v5.0.0.tar.gz"
+                ><zh>源码归档</zh><en>Source archive</en></a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+      <span id="contact"></span>
+      <section class="block wrap split community" id="community">
+        <div>
+          <div class="kicker"><i data-i="people"></i><zh>开源社区</zh><en>Community</en></div>
+          <h2><zh>参与 Kafka Eagle</zh><en>Join Kafka Eagle</en></h2>
+          <p>
+            <zh>EFAK 由 Smartloli 发起，采用 Apache 2.0 许可证。欢迎分享使用经验、反馈问题或提交代码。</zh
+            ><en
+              >Started by Smartloli, EFAK is available under Apache 2.0. Share your experience, report a bug
+              or contribute code.</en
+            >
+          </p>
+        </div>
+        <div>
+          <a href="https://github.com/smartloli/EFAK/issues"
+            >GitHub Issues<span><zh>反馈问题</zh><en>Report a bug</en></span></a
+          >
+          <a
+            href="https://media.githubusercontent.com/media/smartloli/efak-ai-bigfile/refs/heads/main/efak-portal/efak_v5_0_0.mp4"
+            ><zh>产品演示视频</zh><en>Video walkthrough</en><span>v5.0.0</span></a
+          >
+          <a href="https://www.cnblogs.com/smartloli/"
+            ><zh>作者博客</zh><en>Author's blog</en><span>Smartloli</span></a
+          >
+          <a
+            href="https://shang.qq.com/wpa/qunwpa?idkey=b07c12828ed6963fe79078c78bbd1aba7e61b8f5d8fc5ee4ed26809f40b35c37"
+            ><zh>QQ 交流群</zh><en>QQ group</en><span>424769183</span></a
+          >
+        </div>
+      </section>
+      <section id="about" class="wrap author">
+        <details>
+          <summary><zh>关于作者与出版图书</zh><en>About the author and books</en></summary>
+          <p>
+            <zh
+              >Smartloli 是 EFAK 的作者，专注于 Kafka 源码、集群运维和 AI
+              辅助诊断。他在技术博客中分享实践经验，也撰写了以下大数据技术书籍。</zh
+            ><en
+              >Smartloli created EFAK and writes about Kafka internals, cluster operations and AI-assisted
+              diagnostics. His books are available in Chinese.</en
+            >
+          </p>
+          <div class="books">
+            <article>
+              <a href="https://item.jd.com/14421833.html"
+                ><img loading="lazy" src="img/books/hadoop_spark_ai.jpeg" alt="Hadoop与Spark大数据全景解析"
+              /></a>
+              <div>
+                <a href="https://item.jd.com/14421833.html">京东</a
+                ><a href="https://detail.tmall.com/item.htm?id=913195368265&amp;skuId=5775755412596">天猫</a
+                ><a href="https://detail.tmall.com/item.htm?id=910771114099&amp;skuId=5774873953110">天猫</a>
+              </div>
+            </article>
+            <article>
+              <a href="https://item.jd.com/14699434.html"
+                ><img loading="lazy" src="img/books/hive_ai.webp" alt="深入理解Hive"
+              /></a>
+              <div>
+                <a href="https://item.jd.com/14699434.html">京东</a
+                ><a href="https://product.dangdang.com/29754905.html">当当</a
+                ><a href="https://detail.tmall.com/item.htm?id=816843244310&amp;skuId=5517120329647">天猫</a>
+              </div>
+            </article>
+            <article>
+              <a href="https://item.jd.com/12371763.html"
+                ><img loading="lazy" src="img/books/hadoop.png" alt="Hadoop大数据挖掘从入门到进阶实战"
+              /></a>
+              <div>
+                <a href="https://item.jd.com/12371763.html">京东</a
+                ><a href="http://product.dangdang.com/25291685.html">当当</a>
+              </div>
+            </article>
+            <article>
+              <a href="https://item.jd.com/12455361.html"
+                ><img loading="lazy" src="img/books/kafka.png" alt="Kafka并不难学"
+              /></a>
+              <div>
+                <a href="https://item.jd.com/12455361.html">京东</a
+                ><a href="http://product.dangdang.com/25580334.html">当当</a>
+              </div>
+            </article>
+          </div>
+        </details>
+      </section>
+    </main>
+    <footer class="wrap footline">
+      <div class="brand">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="-3 5 1254 1254"
+          width="512"
+          height="512"
+          role="img"
+          aria-label="EFAK"
+        >
+          <title>EFAK</title>
 
-	<!-- STYLES -->
-	<link rel="stylesheet" type="text/css" href="css/plugins.css" />
-	<link rel="stylesheet" type="text/css" href="css/style.css" />
-	<link rel="stylesheet" type="text/css" href="css/docs/docs.css" />
-	<link rel="stylesheet" type="text/css" href="css/docs/font-awesome.css" />
-	<!-- <link rel="stylesheet" type="text/css" href="css/docs/main.css" /> -->
-	<!--[if lt IE 9]> <script type="text/javascript" src="js/modernizr.custom.js"></script> <![endif]-->
-	<!-- /STYLES -->
-	<script>
-		var _hmt = _hmt || [];
-		(function () {
-			var hm = document.createElement("script");
-			hm.src = "https://hm.baidu.com/hm.js?8f818225b47832c7c649070bf46855a5";
-			var s = document.getElementsByTagName("script")[0];
-			s.parentNode.insertBefore(hm, s);
-		})();
-	</script>
-
-
-</head>
-
-<body>
-
-	<!-- PRELOADER -->
-	<div id="preloader">
-		<div class="loader_line"></div>
-	</div>
-	<!-- /PRELOADER -->
-
-	<!-- WRAPPER ALL -->
-	<div class="edrea_tm_all_wrap" data-magic-cursor="show" data-enter="fadeInUp" data-exit="">
-
-		<!-- WAVE DOTS -->
-		<div class="waves"></div>
-		<!-- WAVE DOTS -->
-
-		<!-- HEADER -->
-		<div class="edrea_tm_header">
-			<div class="header_inner">
-				<div class="logo">
-					<a href="#" style="text-decoration: none;float:left"><img width="40" height="40"
-							style="border: 2px solid #fff;border-radius: 50%;margin-top: -15px"
-							src="img/logo/ke_login.png" alt="" /><span class="efak_logo_css">EFAK · AI</span></a>
-				</div>
-				<div class="menu">
-					<ul class="transition_link">
-						<li class="active"><a href="#home">HOME</a></li>
-						<li><a href="#about">ABOUT</a></li>
-						<li><a href="#download">DOWNLOAD</a></li>
-						<li><a href="https://github.com/smartloli/EFAK/blob/main/README.md" target="_blank"
-								onclick="efak_docs_function()">DOCS</a></li>
-						<li><a href="https://www.cnblogs.com/smartloli/" target="_blank">BLOGS</a></li>
-						<li><a href="#contact">CONTACT</a></li>
-					</ul>
-				</div>
-			</div>
-		</div>
-		<!-- /HEADER -->
-
-		<!-- CONTENT -->
-		<div class="edrea_tm_content">
-
-			<!-- HOME -->
-			<div class="edrea_tm_section animated" id="home">
-				<div class="section_inner">
-					<div class="edrea_tm_home">
-						<div class="efak_play_btn_container">
-							<div id="efak_play_btn_app">
-								<div class="play active">
-									<div class="line line_1"></div>
-									<div class="line line_2"></div>
-									<div class="line line_3"></div>
-								</div>
-							</div>
-						</div>
-
-						<!-- start -->
-						<div id="efak_tm_play_modal" class="edrea_tm_hidden_content">
-							<div class="about_popup_details">
-								<video width="990" height="490" controls autoplay>
-									<source
-										src="https://media.githubusercontent.com/media/smartloli/efak-ai-bigfile/refs/heads/main/efak-portal/efak_v5_0_0.mp4"
-										type="video/mp4">
-								</video>
-							</div>
-						</div>
-						<!-- end -->
-
-
-						<h3 class="name">KAFKA <span class="coloring">EAGLE</span></h3>
-						<h2 class="job">
-							<span class="cd-headline rotate-1">
-								<!-- ANIMATE TEXT VALUES: zoom, rotate-1, letters type, letters rotate-2, loading-bar, slide, clip, letters rotate-3, letters scale, push,  -->
-								<span class="blc">An AI-DRIVEN, DISTRIBUTED AND HIGH-PERFORMANCE</span>
-								<span class="cd-words-wrapper">
-									<b class="is-visible">KAFKA</b>
-								</span>
-								<span class="blc">MONITORING SYSTEM</span>
-							</span>
-							</h3>
-							<div class="edrea_tm_button transition_link">
-								<a href="#download"><i class="icon-download-1"> </i>DOWNLOAD (v5.0.0)</a>
-							</div>
-					</div>
-				</div>
-			</div>
-			<!-- /HOME -->
-
-			<!-- ABOUT -->
-			<div class="edrea_tm_section" id="about">
-				<div class="section_inner">
-					<div class="edrea_tm_about">
-						<div class="left">
-							<div class="image">
-								<img src="img/thumbs/1-1.jpg" alt="" />
-								<div class="main" data-img-url="img/about/me.png"></div>
-							</div>
-						</div>
-						<div class="right">
-							<div class="short">
-								<h3 class="name">Mr <span class="coloring">Smartloli</span></h3>
-								<h3 class="job">
-									<span class="cd-headline rotate-1">
-										<!-- ANIMATE TEXT VALUES: zoom, rotate-1, letters type, letters rotate-2, loading-bar, slide, clip, letters rotate-3, letters scale, push,  -->
-										<span class="blc">Kafka</span>
-										<span class="cd-words-wrapper">
-											<b class="is-visible">Proficient & AI Researchers</b>
-										</span>
-									</span>
-								</h3>
-							</div>
-							<div class="text">
-								<p>My name is <span>Mr Smartloli.</span> A senior Kafka practitioner and AI researcher
-									with profound expertise in Kafka technology and extensive hands-on
-									experience, leveraging AI to advance intelligent distributed data solutions.</p>
-							</div>
-							<div id="efak_edrea_tm_button_about" class="edrea_tm_button">
-								<a href="#">Learn More</a>
-							</div>
-
-
-							<!-- About Popup Informations -->
-							<div id="efak_hidden_content_about" class="edrea_tm_hidden_content">
-								<div class="about_popup_details">
-									<div class="left">
-										<div class="left_inner">
-											<div class="author">
-												<div class="avatar_image">
-													<img src="img/thumbs/1-1.jpg" alt="" />
-													<div class="main" data-img-url="img/about/me.png"></div>
-												</div>
-												<div class="short">
-													<h3 class="name">Mr <span class="coloring">Smartloli</span></h3>
-													<h3 class="job">
-														<span class="cd-headline rotate-1">
-															<!-- ANIMATE TEXT VALUES: zoom, rotate-1, letters type, letters rotate-2, loading-bar, slide, clip, letters rotate-3, letters scale, push,  -->
-															<span class="blc">Arctic Code Vault</span>
-															<span class="cd-words-wrapper">
-																<b class="is-visible">Contributor</b>
-															</span>
-														</span>
-													</h3>
-												</div>
-											</div>
-											<div class="list">
-												<ul>
-													<li>
-														<div class="list_inner">
-															<i class="icon-user"></i>
-															<span>Mr Smartloli</span>
-														</div>
-													</li>
-													<li>
-														<div class="list_inner">
-															<i class="icon-location"></i>
-															<span>China</span>
-														</div>
-													</li>
-													<li>
-														<div class="list_inner">
-															<i class="icon-blogger-1"></i>
-															<span><a href="https://www.cnblogs.com/smartloli/"
-																	target="_blank">smartloli</a></span>
-														</div>
-													</li>
-													<li>
-														<div class="list_inner">
-															<i class="icon-qq-1"></i>
-															<span><a href="http://shang.qq.com/wpa/qunwpa?idkey=b07c12828ed6963fe79078c78bbd1aba7e61b8f5d8fc5ee4ed26809f40b35c37"
-																	target="_blank">424769183</a></span>
-														</div>
-													</li>
-													<li>
-														<div class="list_inner">
-															<i class="icon-mail-1"></i>
-															<span><a
-																	href="mailto:smartloli.org@gmail.com">smartloli.org@gmail.com</a></span>
-														</div>
-													</li>
-												</ul>
-											</div>
-											<div class="edrea_tm_button full">
-												<a href="https://github.com/smartloli" target="_blank">GO GITHUB
-													HOME</a>
-											</div>
-										</div>
-									</div>
-									<div class="right">
-										<div class="right_inner">
-											<div class="biography">
-												<div class="about_title">
-													<h3><span>About <span class="coloring">Me</span></span></h3>
-												</div>
-												<div class="text">
-													<p>Hello everyone! I’m <span>Mr. Smartloli</span>, a senior Kafka
-														practitioner and AI researcher. I’ve got a deep understanding of
-														Kafka
-														technology and tons of hands-on experience. I’ve worked on a
-														commercial Kafka prototype and am the author of the
-														open-source EFAK project.</p>
-													<p>I’ve spent a lot of time diving into Kafka’s source code, which
-														allows me to do advanced custom development and solve
-														tricky problems by tweaking the core system. I’m passionate
-														about sharing what I know—my technical articles on Kafka
-														have been widely read and appreciated for their depth and
-														practicality.</p>
-													<p>As an AI researcher, I also explore ways to bring intelligence
-														into distributed streaming systems, using AI to improve
-														performance, monitoring, and analytics. I love blending
-														cutting-edge AI techniques with Kafka to build smarter,
-														high-performance data solutions.</p>
-												</div>
-											</div>
-
-
-											<div class="lang_skill">
-												<div class="about_title">
-													<h3><span>Publish <span class="coloring">Books</span></span></h3>
-												</div>
-												<div class="circular_progress_bar">
-													<ul>
-														<li>
-															<div class="list_inner">
-																<div><a href="https://item.jd.com/14421833.html"
-																		target="_blank"><img alt="Hadoop与Spark大数据全景解析"
-																			width="200px"
-																			src="img/books/hadoop_spark_ai.jpeg" /></a>
-																</div>
-																<div class="">
-																	<a style="text-decoration:none;font-weight: bold; font-size: 10pt; font-family: Poppins;color:#4169e1;"
-																		href="https://item.jd.com/14421833.html"
-																		target="_blank">JD</a>
-																	<a style="text-decoration:none;font-weight: bold; font-size: 10pt; font-family: Poppins;color:#4169e1;"
-																		href="https://detail.tmall.com/item.htm?id=913195368265&skuId=5775755412596"
-																		target="_blank">DangDang</a>
-																	<a style="text-decoration:none;font-weight: bold; font-size: 10pt; font-family: Poppins;color:#4169e1;"
-																		href="https://detail.tmall.com/item.htm?id=910771114099&skuId=5774873953110"
-																		target="_blank">Tmall</a>
-																</div>
-															</div>
-														</li>
-														<li>
-															<div class="list_inner">
-																<div><a href="https://item.jd.com/14699434.html"
-																		target="_blank"><img alt="深入理解Hive"
-																			width="200px"
-																			src="img/books/hive_ai.webp" /></a></div>
-																<div class="">
-																	<a style="text-decoration:none;font-weight: bold; font-size: 10pt; font-family: Poppins;color:#4169e1;"
-																		href="https://item.jd.com/14699434.html"
-																		target="_blank">JD</a>
-																	<a style="text-decoration:none;font-weight: bold; font-size: 10pt; font-family: Poppins;color:#4169e1;"
-																		href="https://product.dangdang.com/29754905.html"
-																		target="_blank">DangDang</a>
-																	<a style="text-decoration:none;font-weight: bold; font-size: 10pt; font-family: Poppins;color:#4169e1;"
-																		href="https://detail.tmall.com/item.htm?id=816843244310&skuId=5517120329647"
-																		target="_blank">Tmall</a>
-																</div>
-															</div>
-														</li>
-													</ul>
-												</div>
-												<div class="circular_progress_bar">
-													<ul>
-														<li>
-															<div class="list_inner">
-																<div><a href="https://item.jd.com/12371763.html"
-																		target="_blank"><img alt="Hadoop大数据挖掘从入门到进阶实战"
-																			width="200px"
-																			src="img/books/hadoop.png" /></a></div>
-																<div class="">
-																	<a style="text-decoration:none;font-weight: bold; font-size: 10pt; font-family: Poppins;color:#4169e1;"
-																		href="https://item.jd.com/12371763.html"
-																		target="_blank">JD</a>
-																	<a style="text-decoration:none;font-weight: bold; font-size: 10pt; font-family: Poppins;color:#4169e1;"
-																		href="http://product.dangdang.com/25291685.html"
-																		target="_blank">DangDang</a>
-																</div>
-															</div>
-														</li>
-														<li>
-															<div class="list_inner">
-																<div><a href="https://item.jd.com/12455361.html"
-																		target="_blank"><img alt="Kafka并不难学"
-																			width="200px"
-																			src="img/books/kafka.png" /></a></div>
-																<div class="">
-																	<a style="text-decoration:none;font-weight: bold; font-size: 10pt; font-family: Poppins;color:#4169e1;"
-																		href="https://item.jd.com/12455361.html"
-																		target="_blank">JD</a>
-																	<a style="text-decoration:none;font-weight: bold; font-size: 10pt; font-family: Poppins;color:#4169e1;"
-																		href="http://product.dangdang.com/25580334.html"
-																		target="_blank">DangDang</a>
-																</div>
-															</div>
-														</li>
-													</ul>
-												</div>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-							<!-- /About Popup Informations -->
-						</div>
-					</div>
-				</div>
-			</div>
-			<!-- /ABOUT -->
-
-			<!-- DOWNLOAD -->
-			<div class="edrea_tm_section" id="download">
-				<div class="section_inner">
-					<div class="edrea_tm_portfolio swiper-section">
-						<div class="edrea_tm_main_title">
-							<h3>Latest <span class="coloring">Download</span></h3>
-							EFAK (Eagle For Apache Kafka®) 5.0.0 was released on Oct. 6, 2025.
-						</div>
-						<br />
-
-						<div class="portfolio_list gallery_zoom">
-							Additional resources for EFAK 5.0.0:
-							<div class="list">
-								<ul class="transition_link">
-									<li><i class="icon-right-dir"></i><a
-											style="text-decoration:none;font-weight: bold; font-size: 10pt; font-family: Poppins;color:#4169e1;"
-											href="http://www.cnblogs.com/smartloli/" target="_blank">Blog by author</a>
-									</li>
-									<li><i class="icon-right-dir"></i><a
-											style="text-decoration:none;font-weight: bold; font-size: 10pt; font-family: Poppins;color:#4169e1;"
-											href="https://github.com/smartloli/EFAK/blob/main/README.md"
-											target="_blank">Reference Manual</a>
-									</li>
-									<li><i class="icon-right-dir"></i><iframe
-											src="https://ghbtns.com/github-btn.html?user=smartloli&amp;repo=EFAK&amp;type=star&amp;count=true"
-											frameborder="0" scrolling="0" width="150px" height="20px"></iframe></li>
-									<li><i class="icon-right-dir"></i><iframe
-											src="https://ghbtns.com/github-btn.html?user=smartloli&amp;repo=EFAK&amp;type=fork&amp;count=true"
-											frameborder="0" scrolling="0" width="150px" height="20px"></iframe></li>
-								</ul>
-							</div>
-						</div>
-
-						<!-- download file or tar.gz -->
-						<div class="portfolio_list gallery_zoom" style="display: flex; gap: 5px; align-items: center;">
-							<div class="edrea_tm_button" style="margin: 0; width: auto !important; flex: 0 0 auto;">
-								<a href="https://github.com/smartloli/EFAK/archive/refs/tags/v5.0.0.tar.gz"><i
-										class="icon-download-1"> </i>Direct Source Download</i></a>
-							</div>
-							<div class="edrea_tm_button" style="margin: 0; width: auto !important; flex: 0 0 auto;">
-								<a
-									href="https://media.githubusercontent.com/media/smartloli/efak-ai-bigfile/refs/heads/main/efak-package/efak-ai-5.0.0.tar.gz"><i
-										class="icon-download-1"> </i>Direct Binary Download</i></a>
-							</div>
-						</div>
-
-					</div>
-				</div>
-			</div>
-			<!-- /PORTFOLIO -->
-
-			<!-- CONTACT -->
-			<div class="edrea_tm_section" id="contact">
-				<div class="section_inner">
-					<div class="edrea_tm_contact">
-						<div class="edrea_tm_main_title">
-							<h3>Get in <span class="coloring">Touch</span></h3>
-						</div>
-						<div class="wrapper">
-							<div class="left">
-								<ul>
-									<li>
-										<div class="list_inner">
-											<i class="icon-github-1"></i>
-											<span><a href="https://github.com/smartloli/EFAK" class="href_location">EFAK
-													FOR GITHUB</a></span>
-										</div>
-									</li>
-									<li>
-										<div class="list_inner">
-											<i class="icon-qq-1"></i>
-											<span><a
-													href="http://shang.qq.com/wpa/qunwpa?idkey=b07c12828ed6963fe79078c78bbd1aba7e61b8f5d8fc5ee4ed26809f40b35c37">QQ
-													GROUP (424769183)</a></span>
-										</div>
-									</li>
-									<li>
-										<div class="list_inner">
-											<i class="icon-mail-1"></i>
-											<span><a
-													href="mailto:smartloli.org@gmail.com">smartloli.org@gmail.com</a></span>
-										</div>
-									</li>
-									<li>
-										<div class="list_inner">
-											<i class="icon-help-1"></i>
-											<span><a href="https://github.com/smartloli/EFAK/issues">EFAK OF
-													ISSUES</a></span>
-										</div>
-									</li>
-								</ul>
-							</div>
-							<div class="right">
-								<div class="fields">
-									<div class="first">
-										<!-- <iframe
-											src="https://ghbtns.com/github-btn.html?user=smartloli&amp;repo=EFAK&amp;type=star&amp;count=true"
-											frameborder="0" scrolling="0" width="150px" height="20px"></iframe>
-										<iframe
-											src="https://ghbtns.com/github-btn.html?user=smartloli&amp;repo=EFAK&amp;type=fork&amp;count=true"
-											frameborder="0" scrolling="0" width="150px" height="20px"></iframe> -->
-
-										<div class="list_inner">
-											<i class="icon-user"></i>
-											<span>PAGE VIEW</span>
-										</div>
-									</div>
-									<div class="last">
-										<a href="https://github.com/smartloli/EFAK" target="_blank">
-											<img
-												src="https://github-readme-stats.vercel.app/api?username=smartloli&show_icons=true&theme=dark&icon_color=4169e1&line_height=33" />
-										</a>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<!-- /CONTACT -->
-
-		</div>
-		<!-- /CONTENT -->
-
-		<!-- MAGIC CURSOR -->
-		<div class="mouse-cursor cursor-outer"></div>
-		<div class="mouse-cursor cursor-inner"></div>
-		<!-- /MAGIC CURSOR -->
-
-	</div>
-	<!-- / WRAPPER ALL -->
-
-	<!-- SCRIPTS -->
-	<script src="js/jquery.js"></script>
-	<!--[if lt IE 10]> <script type="text/javascript" src="js/ie8.js"></script> <![endif]-->
-	<script src="js/plugins.js"></script>
-	<script src="js/init.js"></script>
-	<!-- /SCRIPTS -->
-
-
-
-</body>
-
+          <circle cx="624" cy="632" r="578" fill="var(--efak-logo)" />
+          <path
+            fill="var(--efak-wing)"
+            fill-rule="evenodd"
+            d="M259 868
+C221 824 217 760 247 711
+C320 590 459 511 600 465
+C758 413 951 401 1039 311
+C997 441 924 550 820 596
+C727 637 626 642 540 664
+C709 676 845 639 934 578
+C854 731 745 756 584 756
+C523 756 477 751 429 778
+C564 800 715 800 813 752
+C728 863 625 874 502 873
+C422 873 316 877 345 978
+C274 909 314 778 400 692
+C465 620 574 543 654 518
+C491 532 232 753 259 868Z
+M777 462C774 499 759 514 721 517C759 521 774 535 777 573C781 535 795 521 833 517C795 514 781 499 777 462Z"
+          />
+        </svg>
+        EFAK
+      </div>
+      <div class="flex">
+        <a href="https://github.com/smartloli">Smartloli</a
+        ><a href="mailto:smartloli.org@gmail.com"><zh>联系作者</zh><en>Contact</en></a
+        ><a href="#home"><zh>返回顶部</zh><en>Back to top</en></a>
+      </div>
+    </footer>
+    <dialog id="news">
+      <div class="flex">
+        <h3>EFAK v5.1.0</h3>
+        <button id="dismiss" aria-label="关闭 Close"><i data-i="close"></i></button>
+      </div>
+      <p><zh>2026 年 9 月 12 日 · 项目更新日志</zh><en>September 12, 2026 · Project changelog</en></p>
+      <ul>
+        <zh
+          ><li>深浅主题覆盖图表、表格与弹窗。</li>
+          <li>切换页面时保留当前集群。</li>
+          <li>优化 AI 模型切换、历史对话与 MCP 工具体验。</li></zh
+        ><en
+          ><li>Light and dark modes for charts, tables and dialogs.</li>
+          <li>Cluster selection persists across pages.</li>
+          <li>Improved model selection, chat history and MCP tools.</li></en
+        >
+      </ul>
+      <a class="cta primary" href="https://github.com/smartloli/EFAK/blob/main/README.md#更新日志"
+        ><zh>查看完整更新日志</zh><en>Read the changelog</en></a
+      >
+    </dialog>
+    <script src="js/portal.js"></script>
+  </body>
 </html>

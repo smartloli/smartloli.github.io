@@ -1,0 +1,94 @@
+/* EFAK · OpenAI 风格配色 | https://developers.openai.com/images/apps-sdk/color.png
+   在 html 上设置 data-theme="light"、"dark" 或 "system"。未设置时跟随系统。 */
+:root {
+  color-scheme: light;
+  /* OpenAI UI 图示取样，变量名为本项目定义 */
+  --ref-bg-primary: #ffffff; /* 主背景 */
+  --ref-bg-secondary: #e8e8e8; /* 次级背景 */
+  --ref-bg-tertiary: #f3f3f3; /* 三级背景 */
+  --ref-text-primary: #0d0d0d; /* 主文字与图标 */
+  --ref-text-secondary: #5d5d5d; /* 次要文字与图标 */
+  --ref-text-tertiary: #909090; /* 弱化文字与图标 */
+  --ref-text-inverted: #ffffff; /* 反色文字与图标 */
+  --ref-blue: #0285ff; /* 蓝色 */
+  --ref-green: #008635; /* 绿色 */
+  --ref-orange: #e25507; /* 橙色 */
+  --ref-red: #e02e2a; /* 红色 */
+
+  /* EFAK 应用建议 */
+  --efak-surface: #ffffff; /* 面板 */
+  --efak-sidebar: #f9f9f9; /* 侧栏 */
+  --efak-selected: #e8e8e8; /* 选中背景 */
+  --efak-divider: #e5e5e5; /* 装饰分隔线 */
+  --efak-control: #767676; /* 控件边框 */
+  --efak-action: #0d0d0d; /* 主按钮底色 */
+  --efak-link: #005cbd; /* 链接与焦点 */
+  --efak-healthy: #006c35; /* 正常文字 */
+  --efak-warning: #984500; /* 预警文字 */
+  --efak-critical: #b42318; /* 故障文字 */
+  --efak-logo: #171717; /* 徽标圆底 */
+  --efak-wing: #ffffff; /* 鹰翼 */
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  /* OpenAI UI 图示取样，变量名为本项目定义 */
+  --ref-bg-primary: #212121; /* 主背景 */
+  --ref-bg-secondary: #303030; /* 次级背景 */
+  --ref-bg-tertiary: #414141; /* 三级背景 */
+  --ref-text-primary: #ffffff; /* 主文字与图标 */
+  --ref-text-secondary: #cdcdcd; /* 次要文字与图标 */
+  --ref-text-tertiary: #afafaf; /* 弱化文字与图标 */
+  --ref-text-inverted: #0d0d0d; /* 反色文字与图标 */
+  --ref-blue: #48aaff; /* 蓝色 */
+  --ref-green: #40c977; /* 绿色 */
+  --ref-orange: #ff9e6c; /* 橙色 */
+  --ref-red: #ff8583; /* 红色 */
+
+  /* EFAK 应用建议 */
+  --efak-surface: #303030; /* 面板 */
+  --efak-sidebar: #171717; /* 侧栏 */
+  --efak-selected: #414141; /* 选中背景 */
+  --efak-divider: #424242; /* 装饰分隔线 */
+  --efak-control: #a3a3a3; /* 控件边框 */
+  --efak-action: #ffffff; /* 主按钮底色 */
+  --efak-link: #77bdff; /* 链接与焦点 */
+  --efak-healthy: #40c977; /* 正常文字 */
+  --efak-warning: #ff9e6c; /* 预警文字 */
+  --efak-critical: #ff9c99; /* 故障文字 */
+  --efak-logo: #ffffff; /* 徽标圆底 */
+  --efak-wing: #171717; /* 鹰翼 */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]),
+  :root[data-theme="system"] {
+    color-scheme: dark;
+    /* OpenAI UI 图示取样，变量名为本项目定义 */
+    --ref-bg-primary: #212121; /* 主背景 */
+    --ref-bg-secondary: #303030; /* 次级背景 */
+    --ref-bg-tertiary: #414141; /* 三级背景 */
+    --ref-text-primary: #ffffff; /* 主文字与图标 */
+    --ref-text-secondary: #cdcdcd; /* 次要文字与图标 */
+    --ref-text-tertiary: #afafaf; /* 弱化文字与图标 */
+    --ref-text-inverted: #0d0d0d; /* 反色文字与图标 */
+    --ref-blue: #48aaff; /* 蓝色 */
+    --ref-green: #40c977; /* 绿色 */
+    --ref-orange: #ff9e6c; /* 橙色 */
+    --ref-red: #ff8583; /* 红色 */
+
+    /* EFAK 应用建议 */
+    --efak-surface: #303030; /* 面板 */
+    --efak-sidebar: #171717; /* 侧栏 */
+    --efak-selected: #414141; /* 选中背景 */
+    --efak-divider: #424242; /* 装饰分隔线 */
+    --efak-control: #a3a3a3; /* 控件边框 */
+    --efak-action: #ffffff; /* 主按钮底色 */
+    --efak-link: #77bdff; /* 链接与焦点 */
+    --efak-healthy: #40c977; /* 正常文字 */
+    --efak-warning: #ff9e6c; /* 预警文字 */
+    --efak-critical: #ff9c99; /* 故障文字 */
+    --efak-logo: #ffffff; /* 徽标圆底 */
+    --efak-wing: #171717; /* 鹰翼 */
+  }
+}

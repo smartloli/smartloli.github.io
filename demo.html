@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="system">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>EFAK · Kafka 监控平台</title>
+    <link rel="icon" href="img/logo/efak.svg" />
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/demo.css" />
+  </head>
+  <body>
+    <div id="dashboard">
+      <div id="navback" class="veil" data-do="fold" hidden></div>
+      <aside class="rail">
+        <div class="brand">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="-3 5 1254 1254"
+            width="512"
+            height="512"
+            role="img"
+            aria-label="EFAK"
+          >
+            <title>EFAK</title>
+
+            <circle cx="624" cy="632" r="578" fill="var(--efak-logo)" />
+            <path
+              fill="var(--efak-wing)"
+              fill-rule="evenodd"
+              d="M259 868
+C221 824 217 760 247 711
+C320 590 459 511 600 465
+C758 413 951 401 1039 311
+C997 441 924 550 820 596
+C727 637 626 642 540 664
+C709 676 845 639 934 578
+C854 731 745 756 584 756
+C523 756 477 751 429 778
+C564 800 715 800 813 752
+C728 863 625 874 502 873
+C422 873 316 877 345 978
+C274 909 314 778 400 692
+C465 620 574 543 654 518
+C491 532 232 753 259 868Z
+M777 462C774 499 759 514 721 517C759 521 774 535 777 573C781 535 795 521 833 517C795 514 781 499 777 462Z"
+            /></svg
+          ><span class="txt">EFAK</span>
+        </div>
+        <nav id="nav"></nav>
+        <div class="railbottom" id="railbottom"></div>
+      </aside>
+      <div class="main">
+        <header class="top between" id="top"></header>
+        <main class="content" id="content"></main>
+      </div>
+    </div>
+    <div id="menu" hidden></div>
+    <div id="overlay" class="veil" hidden>
+      <aside id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheettitle"></aside>
+    </div>
+    <div id="toast" role="status" hidden></div>
+    <script src="js/demo.js"></script>
+  </body>
+</html>
